@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice to Calorie 🍽️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">🍽️ <span>Voice to Calorie</span></div>
+  <nav>
+    <button class="nav-btn active" onclick="showTab('analyze')">Analyser</button>
+    <button class="nav-btn" onclick="showTab('history')">Historique</button>
+    <button class="nav-btn" onclick="showTab('ner')">Comparaison NER</button>
+  </nav>
+</header>
+
+<!-- ═══════════ TAB: ANALYZE ═══════════ -->
+<main id="tab-analyze" class="tab active">
+  <div class="split">
+
+    <!-- LEFT: Input -->
+    <section class="panel input-panel">
+      <h2>Décris ton repas</h2>
+
+      <!-- Voice -->
+      <div class="voice-section">
+        <p class="section-label">🎤 Mode vocal — Whisper Small (FR)</p>
+        <div class="mic-wrap">
+          <button id="micBtn" class="mic-btn" onclick="toggleRecording()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+          <span id="micStatus">Cliquer pour parler</span>
+        </div>
+        <div id="transcriptBox" class="transcript-box hidden"></div>
+      </div>
+
+      <div class="divider"><span>ou</span></div>
+
+      <!-- Text -->
+      <div class="text-section">
+        <p class="section-label">✍️ Écrire directement</p>
+        <textarea id="textInput" placeholder="Ex: j'ai mangé un tajine poulet avec btata et zitoun...&#10;Ex: klit msemen m3a asel w lben..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="analyzeText()">🔍 Analyser</button>
+        <button class="btn-ghost" onclick="clearAll()">🗑️</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: Result -->
+    <section class="panel result-panel" id="resultPanel">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🥗</div>
+        <p>Décris ton repas pour voir<br>l'analyse nutritionnelle</p>
+      </div>
+      <div id="resultContent" class="hidden"></div>
+    </section>
+  </div>
+
+  <!-- POPUP: Choose variant -->
+  <div id="variantModal" class="modal hidden">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal('variantModal')">✕</button>
+      <div id="variantModalBody"></div>
+    </div>
+  </div>
+
+  <!-- POPUP: Choose ingredients -->
+  <div id="ingredientModal" class="modal hidden">
+    <div class="modal-content modal-wide">
+      <button class="modal-close" onclick="closeModal('ingredientModal')">✕</button>
+      <div id="ingredientModalBody"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════ TAB: HISTORY ═══════════ -->
+<main id="tab-history" class="tab hidden">
+  <div class="history-wrap">
+    <div class="history-header">
+      <h2>📊 Évolution alimentaire</h2>
+      <div class="goal-input">
+        <label>🎯 Objectif kcal/jour</label>
+        <input type="number" id="goalInput" value="2000" step="100" onchange="renderHistory()">
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="historyChart"></canvas>
+    </div>
+    <div class="stats-row" id="statsRow"></div>
+    <div class="history-table-wrap">
+      <table id="historyTable">
+        <thead><tr><th>Date</th><th>Heure</th><th>Repas</th><th>Calories</th><th>Protéines</th><th>Lipides</th><th>Glucides</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════ TAB: NER ═══════════ -->
+<main id="tab-ner" class="tab hidden">
+  <div class="ner-wrap">
+    <h2>🔬 Comparaison SpaCy vs Claude Haiku</h2>
+    <div class="gemini-key-row"><button class="btn-primary" style="width:100%" onclick="runNER()">▶️ Lancer l'analyse (Claude Haiku)</button></div>
+    <div id="nerProgress" class="hidden">
+      <div class="progress-bar"><div id="nerProgressBar"></div></div>
+      <p id="nerProgressText">Analyse en cours...</p>
+    </div>
+    <div id="nerScores" class="hidden">
+      <div class="score-cards" id="scoreCards"></div>
+    </div>
+    <div class="ner-table-wrap hidden" id="nerTableWrap">
+      <table id="nerTable">
+        <thead><tr><th>Phrase</th><th>SpaCy ALIMENT</th><th>Claude ALIMENT</th><th>SpaCy ✓</th><th>Claude ✓</th></tr></thead>
+        <tbody id="nerBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
