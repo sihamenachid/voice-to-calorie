@@ -1,0 +1,5 @@
+flask>=3.0.0
+openai-whisper
+imageio-ffmpeg
+spacy>=3.5.0
+requests
